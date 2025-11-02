@@ -2,10 +2,8 @@ version: '3.8'
 
 services:
   public-ip-checker:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: public-ip-checker:latest
+    # Use pre-built image from Docker Hub for production
+    image: restiau/public-ip-checker:latest
     container_name: public-ip-checker-prod
     restart: always
     

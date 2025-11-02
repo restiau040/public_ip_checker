@@ -217,28 +217,55 @@ python -m mypy src/
 
 ### Quick Docker Usage
 
-**Build and run once:**
+**Using Docker Hub (Recommended):**
+```bash
+# Pull and run directly from Docker Hub
+docker run --rm --env-file .env restiau/public-ip-checker:latest
+
+# Run with volume mounting for logs
+docker run --rm --env-file .env -v $(pwd)/logs:/app/logs restiau/public-ip-checker:latest
+
+# Run scheduled (every hour)
+docker run -d --name ip-checker \
+  --restart unless-stopped \
+  --env-file .env \
+  -v $(pwd)/logs:/app/logs \
+  restiau/public-ip-checker:latest \
+  sh -c "while true; do python src/main.py; sleep 3600; done"
+```
+
+**Build locally:**
 ```bash
 # Build the image
 docker build -t public-ip-checker:latest .
 
 # Run once
 docker run --rm --env-file .env public-ip-checker:latest
-
-# Run with volume mounting for logs
-docker run --rm --env-file .env -v $(pwd)/logs:/app/logs public-ip-checker:latest
 ```
 
 **Using Docker Compose (Recommended):**
 ```bash
-# Start services
+# Using Docker Hub image (no build required)
 docker-compose up -d
 
 # View logs
 docker-compose logs -f
 
-# Stop services
+# Stop services  
 docker-compose down
+```
+
+### Docker Hub Repository
+
+**Available at:** [restiau/public-ip-checker](https://hub.docker.com/r/restiau/public-ip-checker)
+
+**Pull commands:**
+```bash
+# Pull latest version
+docker pull restiau/public-ip-checker:latest
+
+# Pull specific version
+docker pull restiau/public-ip-checker:v1.0.0
 ```
 
 ### Building the Image
@@ -366,6 +393,37 @@ docker stats public-ip-checker
 
 # View container processes
 docker exec public-ip-checker ps aux
+```
+
+### Publishing to Docker Hub
+
+**Using the helper scripts:**
+```bash
+# Build and publish new release
+.\scripts\docker-hub.ps1 release 1.0.1    # Windows
+./scripts/docker-hub.sh release 1.0.1     # Linux/Mac
+
+# Push latest tag only
+.\scripts\docker-hub.ps1 latest           # Windows
+./scripts/docker-hub.sh latest            # Linux/Mac
+
+# Show repository info
+.\scripts\docker-hub.ps1 info             # Windows
+./scripts/docker-hub.sh info              # Linux/Mac
+```
+
+**Manual publishing:**
+```bash
+# Login to Docker Hub
+docker login
+
+# Tag image
+docker tag public-ip-checker:latest restiau/public-ip-checker:latest
+docker tag public-ip-checker:latest restiau/public-ip-checker:v1.0.0
+
+# Push to Docker Hub
+docker push restiau/public-ip-checker:latest
+docker push restiau/public-ip-checker:v1.0.0
 ```
 
 ### Production Deployment
