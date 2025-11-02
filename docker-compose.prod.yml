@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  public-ip-checker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: public-ip-checker:latest
+    container_name: public-ip-checker-prod
+    restart: always
+    
+    environment:
+      - EXPECTED_IP=${EXPECTED_IP}
+      - PUSHOVER_TOKEN=${PUSHOVER_TOKEN}
+      - PUSHOVER_USER_KEY=${PUSHOVER_USER_KEY}
+      - LOG_LEVEL=INFO
+    
+    volumes:
+      - logs:/app/logs
+      - /etc/localtime:/etc/localtime:ro
+    
+    networks:
+      - monitoring
+    
+    deploy:
+      resources:
+        limits:
+          cpus: '0.1'
+          memory: 128M
+        reservations:
+          cpus: '0.05'
+          memory: 64M
+    
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('https://api.ipify.org', timeout=5)"]
+      interval: 1m
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    
+    # Run every hour
+    command: >
+      sh -c "
+        while true; do
+          echo '[$(date)] Running scheduled IP check'
+          python src/main.py
+          if [ $$? -eq 0 ]; then
+            echo '[$(date)] IP check completed successfully'
+          else
+            echo '[$(date)] IP check failed with exit code $$?'
+          fi
+          echo '[$(date)] Next check in 1 hour'
+          sleep 3600
+        done
+      "
+    
+    labels:
+      - "traefik.enable=false"
+      - "com.centurylinklabs.watchtower.enable=true"
+
+networks:
+  monitoring:
+    external: true
+
+volumes:
+  logs:
+    driver: local
