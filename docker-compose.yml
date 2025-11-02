@@ -2,9 +2,13 @@ version: '3.8'
 
 services:
   public-ip-checker:
+    # Option 1: Build locally
     build:
       context: .
       dockerfile: Dockerfile
+    # Option 2: Use pre-built image from Docker Hub
+    # image: restiau/public-ip-checker:latest
+    
     image: public-ip-checker:latest
     container_name: public-ip-checker
     restart: unless-stopped
@@ -57,7 +61,8 @@ services:
 
   # Optional: Add a scheduling service using cron
   ip-checker-scheduler:
-    image: public-ip-checker:latest
+    # Use Docker Hub image for scheduler
+    image: restiau/public-ip-checker:latest
     container_name: ip-checker-scheduler
     restart: unless-stopped
     
